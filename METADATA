@@ -1,0 +1,19 @@
+name: "selenium"
+description:
+    "Selenium is an umbrella project encapsulating a variety of tools and "
+    "libraries enabling web browser automation. Selenium specifically provides "
+    "an infrastructure for the W3C WebDriver specification — a platform and "
+    "language-neutral coding interface compatible with all major web browsers."
+
+third_party {
+homepage: "https://www.selenium.dev/"
+  identifier {
+    type: "Git"
+    value: "https://github.com/seleniumhq/selenium"
+    primary_source: true
+    version: "b3333f1c50b5ffa9c9cdaf325da79a84a4ec5ba1"
+  }
+  version: "b3333f1c50b5ffa9c9cdaf325da79a84a4ec5ba1"
+  last_upgrade_date { year: 2026 month: 5 day: 6 }
+  license_type: NOTICE
+}

@@ -1,0 +1,333 @@
+//
+// Copyright (C) 2026 The Android Open Source Project
+//
+// Licensed under the Apache License, Version 2.0 (the "License");
+// you may not use this file except in compliance with the License.
+// You may obtain a copy of the License at
+//
+//      http://www.apache.org/licenses/LICENSE-2.0
+//
+// Unless required by applicable law or agreed to in writing, software
+// distributed under the License is distributed on an "AS IS" BASIS,
+// WITHOUT WARRANTIES OR CONDITIONS OF ANY KIND, either express or implied.
+// See the License for the specific language governing permissions and
+// limitations under the License.
+//
+
+package {
+    default_applicable_licenses: ["selenium_license"],
+}
+
+license {
+    name: "selenium_license",
+    visibility: [":__subpackages__"],
+    license_kinds: ["SPDX-license-identifier-Apache-2.0"],
+    license_text: ["LICENSE"],
+}
+
+// -----------------------------------------------------------------------------
+// 1. LOW LEVEL MODULES (API, JSON, IO)
+// -----------------------------------------------------------------------------
+
+java_library_host {
+    name: "selenium-api",
+    visibility: ["//visibility:private"],
+    srcs: [
+        "java/src/org/openqa/selenium/*.java",
+        "java/src/org/openqa/selenium/federatedcredentialmanagement/*.java",
+        "java/src/org/openqa/selenium/html5/*.java",
+        "java/src/org/openqa/selenium/internal/**/*.java",
+        "java/src/org/openqa/selenium/interactions/**/*.java",
+        "java/src/org/openqa/selenium/logging/**/*.java",
+        "java/src/org/openqa/selenium/mobile/*.java",
+        "java/src/org/openqa/selenium/net/*.java",
+        "java/src/org/openqa/selenium/virtualauthenticator/*.java",
+        "java/src/org/openqa/selenium/print/*.java",
+    ],
+    static_libs: [
+        "guava",
+        "jspecify",
+        "selenium-io",
+    ],
+}
+
+java_library_host {
+    name: "selenium-json",
+    visibility: ["//visibility:private"],
+    srcs: ["java/src/org/openqa/selenium/json/**/*.java"],
+    static_libs: [
+        "selenium-api",
+        "guava",
+        "gson",
+    ],
+}
+
+java_library_host {
+    name: "selenium-io",
+    visibility: ["//visibility:private"],
+    srcs: ["java/src/org/openqa/selenium/io/**/*.java"],
+    static_libs: [
+        "guava",
+        "jspecify",
+    ],
+}
+
+// -----------------------------------------------------------------------------
+// 2. HTTP & TRACING
+// -----------------------------------------------------------------------------
+
+java_library_host {
+    name: "selenium-http",
+    visibility: ["//visibility:private"],
+    srcs: [
+        "java/src/org/openqa/selenium/remote/http/**/*.java",
+        "java/src/org/openqa/selenium/remote/tracing/**/*.java",
+    ],
+    static_libs: [
+        "selenium-api",
+        "selenium-json",
+        "otel-selenium-api",
+        "opentelemetry-semconv",
+        "opentelemetry-sdk-common",
+        "opentelemetry-sdk",
+        "auto_value_annotations",
+        "auto_service_annotations",
+        "failsafe",
+        "guava",
+    ],
+    plugins: [
+        "auto_value_plugin",
+        "auto_service_plugin",
+    ],
+}
+
+// -----------------------------------------------------------------------------
+// 3. PROCESS OS & MANAGER
+// -----------------------------------------------------------------------------
+
+java_library_host {
+    name: "selenium-os",
+    visibility: ["//visibility:private"],
+    srcs: ["java/src/org/openqa/selenium/os/**/*.java"],
+    static_libs: [
+        "selenium-api",
+        "apache-commons-exec",
+        "selenium-io",
+        "guava",
+    ],
+}
+
+java_library_host {
+    name: "selenium-manager",
+    visibility: ["//visibility:private"],
+    srcs: ["java/src/org/openqa/selenium/manager/**/*.java"],
+    static_libs: [
+        "selenium-api",
+        "selenium-os",
+        "selenium-json",
+        "guava",
+    ],
+}
+
+// -----------------------------------------------------------------------------
+// 4. REMOTE DRIVER CORE
+// -----------------------------------------------------------------------------
+
+java_library_host {
+    name: "selenium-remote-driver",
+    visibility: ["//visibility:private"],
+    srcs: [
+        "java/src/org/openqa/selenium/remote/**/*.java",
+        "java/src/org/openqa/selenium/bidi/**/*.java",
+        "java/src/org/openqa/selenium/concurrent/**/*.java",
+        "java/src/org/openqa/selenium/support/**/*.java",
+    ],
+
+    exclude_srcs: [
+        "java/src/org/openqa/selenium/remote/http/**/*.java",
+        "java/src/org/openqa/selenium/remote/tracing/**/*.java",
+    ],
+
+    static_libs: [
+        "selenium-api",
+        "selenium-json",
+        "selenium-manager",
+        "selenium-os",
+        "selenium-http",
+        "byte-buddy-prebuilt-jar",
+        "guava",
+        "otel-selenium-api",
+        "selenium-devtools-core",
+    ],
+    plugins: ["auto_service_plugin"],
+    libs: ["auto_service_annotations"],
+}
+
+// -----------------------------------------------------------------------------
+// 5. DEVTOOLS
+// -----------------------------------------------------------------------------
+
+java_library_host {
+    name: "selenium-devtools-core",
+    visibility: ["//visibility:private"],
+    srcs: [
+        "java/src/org/openqa/selenium/devtools/CdpEndpointFinder.java",
+        "java/src/org/openqa/selenium/devtools/CdpInfo.java",
+        "java/src/org/openqa/selenium/devtools/CdpVersionFinder.java",
+        "java/src/org/openqa/selenium/devtools/Command.java",
+        "java/src/org/openqa/selenium/devtools/Connection.java",
+        "java/src/org/openqa/selenium/devtools/ConverterFunctions.java",
+        "java/src/org/openqa/selenium/devtools/DevTools.java",
+        "java/src/org/openqa/selenium/devtools/DevToolsException.java",
+        "java/src/org/openqa/selenium/devtools/Event.java",
+        "java/src/org/openqa/selenium/devtools/HasDevTools.java",
+        "java/src/org/openqa/selenium/devtools/Message.java",
+        "java/src/org/openqa/selenium/devtools/NetworkInterceptor.java",
+        "java/src/org/openqa/selenium/devtools/Reply.java",
+        "java/src/org/openqa/selenium/devtools/RequestFailedException.java",
+        "java/src/org/openqa/selenium/devtools/SeleniumCdpConnection.java",
+        "java/src/org/openqa/selenium/devtools/events/*.java",
+        "java/src/org/openqa/selenium/devtools/idealized/**/*.java",
+        "java/src/org/openqa/selenium/devtools/noop/*.java",
+    ],
+    static_libs: [
+        "selenium-api",
+        "selenium-json",
+        "selenium-http",
+        "guava",
+        "auto_service_annotations",
+    ],
+    plugins: ["auto_service_plugin"],
+}
+
+java_library_host {
+    name: "selenium-devtools-augmenter",
+    visibility: ["//visibility:private"],
+    srcs: [
+        "java/src/org/openqa/selenium/devtools/DevToolsProvider.java",
+    ],
+    static_libs: [
+        "selenium-devtools-core",
+        "selenium-api",
+        "guava",
+        "auto_service_annotations",
+    ],
+    plugins: ["auto_service_plugin"],
+}
+
+java_library_host {
+    name: "CdpClientGenerator-lib",
+    visibility: ["//visibility:private"],
+    srcs: [
+        "java/src/org/openqa/selenium/devtools/CdpClientGenerator.java",
+    ],
+    static_libs: [
+        "selenium-devtools-core",
+        "selenium-api",
+        "selenium-json",
+        "gson",
+        "javaparser",
+        "guava",
+    ],
+}
+
+java_binary_host {
+    name: "CdpClientGenerator",
+    main_class: "org.openqa.selenium.devtools.CdpClientGenerator",
+    static_libs: ["CdpClientGenerator-lib"],
+}
+
+genrule {
+    name: "browser_protocol_json_v143",
+    tools: ["//external/selenium/common/devtools:pdl_to_json"],
+    srcs: ["common/devtools/chromium/v143/browser_protocol.pdl"],
+    cmd: "$(location //external/selenium/common/devtools:pdl_to_json) $(location common/devtools/chromium/v143/browser_protocol.pdl) --map_binary_to_string=true $(out)",
+    out: ["v143/browser_protocol.json"],
+}
+
+genrule {
+    name: "js_protocol_json_v143",
+    tools: ["//external/selenium/common/devtools:pdl_to_json"],
+    srcs: ["common/devtools/chromium/v143/js_protocol.pdl"],
+    cmd: "$(location //external/selenium/common/devtools:pdl_to_json) $(location common/devtools/chromium/v143/js_protocol.pdl) --map_binary_to_string=true $(out)",
+    out: ["v143/js_protocol.json"],
+}
+
+genrule {
+    name: "selenium-devtools-v143-codegen",
+    tools: ["CdpClientGenerator"],
+    srcs: [
+        ":browser_protocol_json_v143",
+        ":js_protocol_json_v143",
+    ],
+    cmd: "$(location CdpClientGenerator) $(location :browser_protocol_json_v143) $(location :js_protocol_json_v143) v143 $(out)",
+    out: ["selenium-devtools-v143-models.srcjar"],
+}
+
+java_library_host {
+    name: "selenium-devtools-v143",
+    visibility: ["//visibility:private"],
+    srcs: [
+        "java/src/org/openqa/selenium/devtools/v143/**/*.java",
+        ":selenium-devtools-v143-codegen", // Compile the generated srcjar
+    ],
+    static_libs: [
+        "selenium-devtools-core",
+        "selenium-api",
+        "selenium-json",
+        "guava",
+    ],
+}
+
+// -----------------------------------------------------------------------------
+// 6. BROWSER DRIVERS
+// -----------------------------------------------------------------------------
+
+java_library_host {
+    name: "selenium-chromium-driver",
+    visibility: ["//visibility:private"],
+    srcs: ["java/src/org/openqa/selenium/chromium/**/*.java"],
+    static_libs: [
+        "selenium-api",
+        "selenium-remote-driver",
+        "selenium-devtools-v143",
+        "guava",
+    ],
+}
+
+java_library_host {
+    name: "selenium-chrome-driver",
+    visibility: ["//visibility:private"],
+    srcs: ["java/src/org/openqa/selenium/chrome/**/*.java"],
+    static_libs: [
+        "selenium-api",
+        "selenium-remote-driver",
+        "selenium-chromium-driver",
+        "selenium-devtools-v143",
+        "guava",
+    ],
+}
+
+// -----------------------------------------------------------------------------
+// 7. The Bundle (Aggregator for downstream consumers)
+// -----------------------------------------------------------------------------
+
+java_library_host {
+    name: "selenium-devtools",
+    visibility: ["//visibility:private"],
+    static_libs: [
+        "selenium-devtools-core",
+        "selenium-devtools-v143",
+    ],
+}
+
+java_library_host {
+    name: "selenium-java",
+    visibility: ["//visibility:private"], // TODO bmeder@: remove once target project is known
+    static_libs: [
+        "selenium-api",
+        "selenium-remote-driver",
+        "selenium-chrome-driver",
+        "selenium-devtools",
+    ],
+}
