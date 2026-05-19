@@ -161,6 +161,11 @@ java_library_host {
     ],
     plugins: ["auto_service_plugin"],
     libs: ["auto_service_annotations"],
+    errorprone: {
+        javacflags: [
+            "-Xep:ReturnValueIgnored:WARN",
+        ],
+    },
 }
 
 // -----------------------------------------------------------------------------
@@ -194,21 +199,6 @@ java_library_host {
         "selenium-api",
         "selenium-json",
         "selenium-http",
-        "guava",
-        "auto_service_annotations",
-    ],
-    plugins: ["auto_service_plugin"],
-}
-
-java_library_host {
-    name: "selenium-devtools-augmenter",
-    visibility: ["//visibility:private"],
-    srcs: [
-        "java/src/org/openqa/selenium/devtools/DevToolsProvider.java",
-    ],
-    static_libs: [
-        "selenium-devtools-core",
-        "selenium-api",
         "guava",
         "auto_service_annotations",
     ],
@@ -277,6 +267,11 @@ java_library_host {
         "selenium-json",
         "guava",
     ],
+    errorprone: {
+        javacflags: [
+            "-Xep:ImpossibleNullComparison:WARN",
+        ],
+    },
 }
 
 // -----------------------------------------------------------------------------
