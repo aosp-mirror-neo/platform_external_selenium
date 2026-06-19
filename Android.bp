@@ -149,6 +149,7 @@ java_library_host {
     ],
 
     static_libs: [
+        "selenium-atoms-resources-import",
         "selenium-api",
         "selenium-json",
         "selenium-manager",
@@ -318,11 +319,34 @@ java_library_host {
 
 java_library_host {
     name: "selenium-java",
-    visibility: ["//visibility:private"], // TODO bmeder@: remove once target project is known
+    visibility: [
+        "//platform_testing:__subpackages__",
+    ],
     static_libs: [
         "selenium-api",
         "selenium-remote-driver",
         "selenium-chrome-driver",
         "selenium-devtools",
     ],
+}
+
+genrule {
+    name: "selenium-atoms-resources",
+    tools: ["soong_zip"],
+    srcs: [
+        "rb/lib/selenium/webdriver/atoms/getAttribute.js",
+        "rb/lib/selenium/webdriver/atoms/isDisplayed.js",
+        "javascript/bidi-support/bidi-mutation-listener.js",
+    ],
+    out: ["selenium-atoms-resources.jar"],
+    cmd: "$(location soong_zip) -o $(out) -jar -symlinks=false " +
+         "-C external/selenium/rb/lib/selenium/webdriver/atoms -P org/openqa/selenium/remote -f $(location rb/lib/selenium/webdriver/atoms/getAttribute.js) " +
+         "-C external/selenium/rb/lib/selenium/webdriver/atoms -P org/openqa/selenium/remote -f $(location rb/lib/selenium/webdriver/atoms/isDisplayed.js) " +
+         "-C external/selenium/javascript/bidi-support -P org/openqa/selenium/remote -f $(location javascript/bidi-support/bidi-mutation-listener.js)",
+}
+
+java_import {
+    name: "selenium-atoms-resources-import",
+    jars: [":selenium-atoms-resources"],
+    host_supported: true,
 }
